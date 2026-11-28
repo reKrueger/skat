@@ -150,8 +150,10 @@ function pruefePasswort(passwort) {
 //  Hilfsfunktionen für die Tabelle
 // ---------------------------------------------------------------------
 function blatt(name) {
-  const b = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(name);
-  if (!b) throw new Error('Blatt "' + name + '" fehlt. Bitte einmal einrichten() ausführen.');
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  let b = ss.getSheetByName(name);
+  if (!b) { einrichten(); b = ss.getSheetByName(name); } // Blatt fehlt → automatisch anlegen
+  if (!b) throw new Error('Blatt "' + name + '" fehlt in der Tabelle.');
   return b;
 }
 

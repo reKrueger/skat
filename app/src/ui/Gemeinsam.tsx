@@ -8,7 +8,8 @@ export type DatenHook = ReturnType<typeof useDaten>
 export function Speicherstand({ d }: { d: DatenHook }) {
   let text = '✓ gespeichert'
   let art = 'ok'
-  if (d.status === 'offline') { text = d.wartend ? `offline · ${d.wartend} warten` : 'offline'; art = 'aus' }
+  if (d.status === 'fehler') { text = '⚠ Fehler'; art = 'aus' }
+  else if (d.status === 'offline') { text = d.wartend ? `offline · ${d.wartend} warten` : 'offline'; art = 'aus' }
   else if (d.status === 'speichert' || d.wartend) { text = 'speichert …'; art = 'laeuft' }
   return <button className={'speicher ' + art} onClick={() => d.abgleichen()} title="Jetzt abgleichen">{text}</button>
 }
@@ -19,7 +20,9 @@ export function Fehlerleiste({ d }: { d: DatenHook }) {
   return (
     <div className="fehlerleiste" role="alert">
       <span>{d.fehler}</span>
-      <button onClick={d.fehlerWeg} aria-label="Meldung schließen">×</button>
+      {d.status === 'fehler' && d.wartend > 0
+        ? <button className="verwerfen" onClick={d.verwerfen}>Verwerfen</button>
+        : <button onClick={d.fehlerWeg} aria-label="Meldung schließen">×</button>}
     </div>
   )
 }

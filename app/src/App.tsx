@@ -10,6 +10,7 @@ import { useDaten } from './daten'
 import { Anmelden } from './ui/Anmelden'
 import { Start } from './ui/Start'
 import { ListeSeite } from './ui/ListeSeite'
+import { Fehlerleiste, gehe, Speicherstand, type DatenHook } from './ui/Gemeinsam'
 
 const KEY_PASSWORT = 'skat-passwort'
 
@@ -54,8 +55,28 @@ function Hauptteil({ passwort, abmelden }: { passwort: string; abmelden: (grund?
   if (teile[0] === 'liste' && teile[1]) {
     const liste = d.daten.listen.find(l => l.id === teile[1])
     if (liste) return <ListeSeite liste={liste} tab={teile[2] === 'statistik' ? 'statistik' : 'liste'} d={d} />
-    if (!d.geladen) return <div className="laden">Lade Liste …</div>
+    return <ListeFehlt d={d} />
   }
   // "#/spieler" = Gesamtstatistik, sonst Übersicht
   return <Start tab={teile[0] === 'spieler' ? 'spieler' : 'abende'} d={d} abmelden={() => abmelden()} />
+}
+
+/** Liste (noch) nicht da: entweder lädt sie noch, oder es gab einen Fehler */
+function ListeFehlt({ d }: { d: DatenHook }) {
+  return (
+    <div className="app">
+      <header className="leiste">
+        <button className="zurueck" onClick={() => gehe('/')} aria-label="Zurück zur Übersicht">‹</button>
+        <h1>Skat</h1>
+        <Speicherstand d={d} />
+      </header>
+      <Fehlerleiste d={d} />
+      <main>
+        <div className="hinweis">
+          {d.fehler ? 'Die Liste konnte nicht geladen werden.' : d.geladen ? 'Diese Liste gibt es nicht (mehr).' : 'Lade Liste …'}
+        </div>
+        <button className="knopf leer" onClick={() => gehe('/')}>Zur Übersicht</button>
+      </main>
+    </div>
+  )
 }

@@ -23,8 +23,9 @@ export type Auftrag =
   | { aktion: 'spiel_eintragen'; daten: Spiel }
   | { aktion: 'spiel_loeschen'; daten: { id: string } }
 
-/** bereit = alles gespeichert · speichert = wird gerade geschickt · offline = wartet auf Netz */
-export type Status = 'bereit' | 'speichert' | 'offline'
+/** bereit = alles gespeichert · speichert = wird gerade geschickt · offline = wartet auf Netz
+ *  fehler = die Tabelle hat etwas abgelehnt (Meldung steht in "fehler") */
+export type Status = 'bereit' | 'speichert' | 'offline' | 'fehler'
 
 const LEER: Daten = { listen: [], spiele: [] }
 const KEY_DATEN = 'skat-daten'
@@ -134,24 +135,26 @@ export function useDaten(passwort: string, abmelden: (grund: string) => void) {
           const auftrag = postausgangRef.current[0]
           try {
             await anfrage(passwort, auftrag.aktion, auftrag.daten)
-            setServer(s => anwenden(s, [auftrag]))
           } catch (e) {
             if (e instanceof KeinNetz || e instanceof FalschesPasswort) throw e
-            // Die Tabelle hat den Auftrag abgelehnt → nicht endlos wiederholen
-            setFehler('Nicht gespeichert: ' + (e as Error).message)
+            // Die Tabelle hat den Auftrag abgelehnt. Er bleibt im Postausgang
+            // (nichts geht verloren), die Meldung wird angezeigt.
+            throw new Error('Nicht gespeichert: ' + (e as Error).message)
           }
+          setServer(s => anwenden(s, [auftrag]))
           postausgangSetzen(postausgangRef.current.slice(1))
         }
         // 2. Neuesten Stand holen
         const roh = await anfrage<{ listen: Roh[]; spiele: Roh[] }>(passwort, 'laden')
         setServer(aufbereiten(roh))
         setGeladen(true)
+        setFehler(null)
         setStatus(postausgangRef.current.length ? 'speichert' : 'bereit')
       } while (nochmal.current || postausgangRef.current.length)
     } catch (e) {
       if (e instanceof FalschesPasswort) abmelden(e.message)
       else if (e instanceof KeinNetz) setStatus('offline')
-      else setFehler((e as Error).message)
+      else { setFehler((e as Error).message); setStatus('fehler') }
     } finally {
       laeuft.current = false
     }
@@ -181,8 +184,16 @@ export function useDaten(passwort: string, abmelden: (grund: string) => void) {
   // Was angezeigt wird: Stand der Tabelle + alles, was noch im Postausgang wartet
   const daten = useMemo(() => anwenden(server, postausgang), [server, postausgang])
 
+  /** Den Auftrag, den die Tabelle ablehnt, wegwerfen (sonst hängt der Postausgang) */
+  const verwerfen = useCallback(() => {
+    postausgangSetzen(postausgangRef.current.slice(1))
+    setFehler(null)
+    abgleichen()
+  }, [abgleichen])
+
   return {
     daten,
+    verwerfen,
     status,
     wartend: postausgang.length,
     geladen: geladen || server.listen.length > 0,
