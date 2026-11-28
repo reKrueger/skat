@@ -1,0 +1,402 @@
+<title>Skatliste Entwurf</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* Layout: eine schmale App-Spalte (max. 560px) wie auf dem Handy, oben feste Leiste, unten Navigation, Eingabe als Bottom-Sheet */
+:root {
+  --paper: #f4f6f2;
+  --card: #ffffff;
+  --ink: #18201b;
+  --muted: #5f6b63;
+  --line: #dde3dc;
+  --felt: #1f5a40;
+  --felt-soft: #e3eee7;
+  --win: #1f7a48;
+  --loss: #b8323a;
+  /* Turnierblatt-Farben (4-Farben-Deck) */
+  --kreuz: #18201b;
+  --pik: #2c7a4b;
+  --herz: #c8343a;
+  --karo: #c98a12;
+  --display: "Barlow Condensed", "Arial Narrow", system-ui, sans-serif;
+  --body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #101512; --card: #18201b; --ink: #e6ece7; --muted: #95a39a; --line: #2a352e;
+    --felt: #5bb88a; --felt-soft: #1d2e24; --win: #5bc98a; --loss: #ef6b72;
+    --kreuz: #e6ece7; --pik: #5bc98a; --herz: #ef6b72; --karo: #e7b443;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --paper: #101512; --card: #18201b; --ink: #e6ece7; --muted: #95a39a; --line: #2a352e;
+  --felt: #5bb88a; --felt-soft: #1d2e24; --win: #5bc98a; --loss: #ef6b72;
+  --kreuz: #e6ece7; --pik: #5bc98a; --herz: #ef6b72; --karo: #e7b443;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; }
+body { background: var(--paper); color: var(--ink); font-family: var(--body); font-size: 15px; line-height: 1.45; }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--felt); }
+button { font: inherit; color: inherit; cursor: pointer; }
+button:focus-visible, input:focus-visible { outline: 2px solid var(--felt); outline-offset: 2px; }
+.app { max-width: 560px; margin: 0 auto; min-height: 100%; display: flex; flex-direction: column; }
+.bar { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--felt); color: #fff;
+  padding-block: 12px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: flex; align-items: center; gap: 12px; }
+.bar h1 { font-family: var(--display); font-weight: 600; font-size: 24px; margin: 0; letter-spacing: .01em; flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bar .back { background: transparent; border: 0; color: #fff; font-size: 22px; padding: 0 4px; line-height: 1; }
+:root:not([data-theme="light"]) .bar { color: #fff; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .bar, :root:not([data-theme="light"]) .bar .back { color: #0d1410; } }
+:root[data-theme="dark"] .bar, :root[data-theme="dark"] .bar .back { color: #0d1410; }
+main { flex: 1; padding-block: 16px 96px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: flex; flex-direction: column; gap: 14px; }
+.hint { font-size: 13px; color: var(--muted); }
+.tag { display: inline-block; font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--felt); background: var(--felt-soft); border-radius: 4px; padding: 2px 6px; }
+
+/* Startseite */
+.listcard { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 14px; display: flex; flex-direction: column; gap: 6px; text-align: left; width: 100%; }
+.listcard .top { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
+.listcard b { font-family: var(--display); font-size: 21px; font-weight: 600; }
+.listcard .meta { font-size: 13px; color: var(--muted); }
+.btn { border: 0; border-radius: 10px; padding: 13px 16px; font-weight: 600; background: var(--felt); color: var(--paper); width: 100%; }
+.btn.ghost { background: transparent; border: 1.5px dashed var(--line); color: var(--muted); }
+.form { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+.form label { font-size: 12px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; }
+.form input { width: 100%; padding: 11px 12px; border-radius: 8px; border: 1px solid var(--line); background: var(--paper); color: var(--ink); font: inherit; }
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+
+/* Die Liste */
+.scorehead { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 54px); z-index: 4; background: var(--paper); padding-bottom: 6px; }
+.table { display: grid; border-radius: 10px; overflow: hidden; border: 1px solid var(--line); background: var(--card); }
+.row { display: grid; grid-template-columns: 34px repeat(var(--n), minmax(0, 1fr)); align-items: center; border-top: 1px solid var(--line); min-height: 46px; }
+.row:first-child { border-top: 0; }
+.row > div { padding: 6px 4px; text-align: center; min-width: 0; }
+.row .nr { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.row.head { background: var(--felt-soft); min-height: 58px; }
+.row.head .name { font-weight: 600; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.row.head .sum { font-family: var(--display); font-size: 24px; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1.1; }
+.cell-total { font-family: var(--display); font-size: 20px; font-weight: 600; font-variant-numeric: tabular-nums; line-height: 1.1; }
+.cell-game { font-size: 11px; font-variant-numeric: tabular-nums; color: var(--muted); white-space: nowrap; }
+.pos { color: var(--win); } .neg { color: var(--loss); }
+.dealer { font-size: 10px; color: var(--muted); letter-spacing: .04em; }
+.out { color: var(--line); }
+.row.pass { color: var(--muted); font-size: 12px; }
+.row.pass .span { grid-column: 2 / -1; font-style: italic; }
+.suit { font-weight: 700; }
+.s-kreuz { color: var(--kreuz); } .s-pik { color: var(--pik); } .s-herz { color: var(--herz); } .s-karo { color: var(--karo); } .s-grand, .s-null { color: var(--felt); }
+.undo { align-self: flex-start; background: transparent; border: 0; color: var(--muted); font-size: 13px; text-decoration: underline; padding: 4px 0; }
+
+/* Tabs unten */
+.nav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 6; background: var(--card); border-top: 1px solid var(--line);
+  padding-bottom: env(safe-area-inset-bottom, 0px); padding-left: env(safe-area-inset-left, 0px); padding-right: env(safe-area-inset-right, 0px); }
+.nav .inner { max-width: 560px; margin: 0 auto; display: grid; grid-template-columns: 1fr 1fr 1fr; }
+.nav button { background: transparent; border: 0; padding: 10px 4px 12px; font-size: 12px; font-weight: 600; color: var(--muted); display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.nav button .ic { font-size: 19px; line-height: 1; }
+.nav button[aria-current="true"] { color: var(--felt); }
+.fab { position: fixed; z-index: 7; right: max(16px, calc(50% - 264px)); bottom: calc(env(safe-area-inset-bottom, 0px) + 72px);
+  background: var(--felt); color: var(--paper); border: 0; border-radius: 28px; padding: 14px 20px; font-weight: 700; box-shadow: 0 6px 18px rgba(0,0,0,.22); }
+
+/* Bottom-Sheet: Spiel eintragen */
+.scrim { position: fixed; inset: 0; background: rgba(0,0,0,.45); z-index: 20; }
+.sheet { position: fixed; left: 0; right: 0; bottom: 0; z-index: 21; max-height: 92%; overflow-y: auto; background: var(--card); border-radius: 16px 16px 0 0;
+  padding-block: 10px calc(16px + env(safe-area-inset-bottom, 0px)); padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.sheet .inner { max-width: 528px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
+.grip { width: 40px; height: 4px; border-radius: 2px; background: var(--line); margin: 0 auto 4px; }
+.sheet h2 { font-family: var(--display); font-weight: 600; font-size: 24px; margin: 0; }
+.grp { display: flex; flex-direction: column; gap: 6px; }
+.grp > span { font-size: 12px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { border: 1.5px solid var(--line); background: var(--paper); border-radius: 8px; padding: 9px 12px; font-weight: 600; font-size: 14px; min-height: 42px; }
+.chip[aria-pressed="true"] { border-color: var(--felt); background: var(--felt-soft); }
+.chip.big { flex: 1; font-size: 22px; padding: 6px 0; font-family: var(--display); }
+.chip.big small { display: block; font-family: var(--body); font-size: 10px; font-weight: 600; color: var(--muted); }
+.stepper { display: flex; align-items: center; gap: 10px; }
+.stepper button { width: 42px; height: 42px; border-radius: 8px; border: 1.5px solid var(--line); background: var(--paper); font-size: 20px; }
+.stepper output { font-family: var(--display); font-size: 26px; font-weight: 700; min-width: 28px; text-align: center; }
+.result { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.result .chip { font-size: 16px; }
+.result .chip.w[aria-pressed="true"] { border-color: var(--win); color: var(--win); }
+.result .chip.l[aria-pressed="true"] { border-color: var(--loss); color: var(--loss); }
+.calc { background: var(--felt-soft); border-radius: 10px; padding: 12px; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.calc .f { font-size: 13px; color: var(--muted); min-width: 0; }
+.calc .v { font-family: var(--display); font-size: 34px; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.reiz { display: flex; gap: 8px; align-items: center; }
+.reiz input { width: 90px; padding: 9px 10px; border-radius: 8px; border: 1.5px solid var(--line); background: var(--paper); color: var(--ink); font: inherit; }
+
+/* Statistik */
+.stat { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 14px; display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; }
+.stat b { font-family: var(--display); font-size: 21px; font-weight: 600; }
+.stat .pts { font-family: var(--display); font-size: 24px; font-weight: 700; text-align: right; font-variant-numeric: tabular-nums; }
+.stat .facts { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.meter { grid-column: 1 / -1; height: 6px; background: var(--line); border-radius: 3px; overflow: hidden; }
+.meter i { display: block; height: 100%; background: var(--felt); }
+@media (prefers-reduced-motion: no-preference) { .sheet { animation: up .18s ease-out; } @keyframes up { from { transform: translateY(30px); opacity: .6; } } }
+</style>
+
+<div class="app" id="app"></div>
+
+<script>
+// ===== Skat-Rechner (die eigentliche Logik, später 1:1 in die echte App) =====
+const GRUNDWERT = { karo: 9, herz: 10, pik: 11, kreuz: 12, grand: 24 };
+const NULLWERT = { '': 23, h: 35, o: 46, ho: 59 };   // Null, Null Hand, Null ouvert, Null ouvert Hand
+const SYMBOL = { karo: '♦', herz: '♥', pik: '♠', kreuz: '♣', grand: 'G', null: 'N' };
+const NAME = { karo: 'Karo', herz: 'Herz', pik: 'Pik', kreuz: 'Kreuz', grand: 'Grand', null: 'Null' };
+
+// e = { art, spitzen, mit, hand, schneider, schneiderAng, schwarz, schwarzAng, ouvert, gewonnen, reiz }
+function berechne(e) {
+  let wert, formel;
+  if (e.art === 'null') {
+    const k = (e.hand ? 'h' : '') + (e.ouvert ? 'o' : '');
+    wert = NULLWERT[k];
+    formel = 'Null' + (e.ouvert ? ' ouvert' : '') + (e.hand ? ' Hand' : '') + ' = ' + wert;
+  } else {
+    const teile = [['mit/ohne ' + e.spitzen, e.spitzen], ['Spiel', 1], ['Hand', e.hand], ['Schneider', e.schneider],
+      ['angesagt', e.schneiderAng], ['Schwarz', e.schwarz], ['angesagt', e.schwarzAng], ['Ouvert', e.ouvert]];
+    const stufen = teile.reduce((s, [, x]) => s + (x ? +x : 0), 0);
+    wert = stufen * GRUNDWERT[e.art];
+    formel = stufen + ' × ' + GRUNDWERT[e.art] + ' = ' + wert;
+  }
+  // Überreizt: Reizwert höher als der Spielwert → Spiel ist verloren, gewertet mit dem nächsthöheren passenden Wert
+  let ueberreizt = false;
+  if (e.reiz && e.reiz > wert) {
+    ueberreizt = true;
+    if (e.art === 'null') wert = Object.values(NULLWERT).find(v => v >= e.reiz) || e.reiz;
+    else wert = Math.ceil(e.reiz / GRUNDWERT[e.art]) * GRUNDWERT[e.art];
+    formel += ' → überreizt (' + e.reiz + '), gewertet ' + wert;
+  }
+  // Verlorene Spiele zählen doppelt minus (Skatordnung)
+  const punkte = (e.gewonnen && !ueberreizt) ? wert : -2 * wert;
+  return { wert, punkte, formel, ueberreizt };
+}
+
+// ===== Speicher (im Entwurf nur im Browser; später echte Datenbank) =====
+const KEY = 'skatliste-entwurf-v1';
+function laden() { try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.listen) return s; } catch (e) {} return null; }
+function speichern() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
+
+function beispiel() {
+  const g = (spieler, art, spitzen, extra = {}) => ({ spieler, art, spitzen, mit: true, hand: false, schneider: false, schneiderAng: false, schwarz: false, schwarzAng: false, ouvert: false, gewonnen: true, reiz: 0, ...extra });
+  return {
+    view: 'home', aktiv: null,
+    listen: [{
+      id: 'bsp1', name: 'Freitagsrunde (Beispiel)', datum: '2026-11-21', spieler: ['Anna', 'Bernd', 'Carla', 'Dieter'], geberStart: 0,
+      spiele: [
+        g(1, 'kreuz', 2), g(2, 'grand', 1, { hand: true }), g(3, 'herz', 1, { gewonnen: false }), { spieler: null, art: 'pass' },
+        g(0, 'null', 0), g(2, 'pik', 3, { schneider: true }), g(1, 'grand', 2), g(3, 'karo', 1, { reiz: 23, gewonnen: true }),
+        g(0, 'kreuz', 1, { hand: true, schneider: true }), g(1, 'null', 0, { ouvert: true, gewonnen: false }), g(2, 'grand', 4, { schneider: true })
+      ]
+    }, {
+      id: 'bsp2', name: 'Vereinsabend (Beispiel)', datum: '2026-11-14', spieler: ['Rene', 'Uwe', 'Petra'], geberStart: 0,
+      spiele: [g(0, 'grand', 1), g(1, 'kreuz', 1, { gewonnen: false }), g(2, 'herz', 2, { hand: true }), g(0, 'pik', 1)]
+    }]
+  };
+}
+let state = laden() || beispiel();
+let sheet = null; // offenes Eingabe-Formular
+
+// ===== Hilfsfunktionen =====
+const liste = () => state.listen.find(l => l.id === state.aktiv);
+const geber = (l, i) => (l.geberStart + i) % l.spieler.length;
+function aktiveSpieler(l, i) { // bei 4 Spielern setzt der Geber aus
+  const d = geber(l, i);
+  return l.spieler.map((_, k) => k).filter(k => l.spieler.length === 3 || k !== d);
+}
+function auswerten(l) {
+  const sum = l.spieler.map(() => 0);
+  const zeilen = l.spiele.map((s, i) => {
+    if (s.art === 'pass') return { s, i, pass: true, sum: sum.slice() };
+    const r = berechne(s); sum[s.spieler] += r.punkte;
+    return { s, i, r, sum: sum.slice() };
+  });
+  return { sum, zeilen };
+}
+const fmt = n => (n > 0 ? '+' : n < 0 ? '−' : '') + Math.abs(n);
+const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+function spielText(s) {
+  if (s.art === 'null') return 'Null' + (s.ouvert ? ' ouv.' : '') + (s.hand ? ' H' : '');
+  return (s.mit ? 'm' : 'o') + s.spitzen + (s.hand ? ' H' : '') + (s.schneider ? ' S' : '') + (s.schwarz ? ' Sw' : '') + (s.ouvert ? ' O' : '');
+}
+const datumDE = d => new Date(d + 'T12:00').toLocaleDateString('de-DE', { weekday: 'short', day: '2-digit', month: '2-digit', year: 'numeric' });
+
+// ===== Ansichten =====
+function render() {
+  const app = document.getElementById('app');
+  const l = liste();
+  let h = '';
+  if (state.view === 'home' || !l) h = viewHome();
+  else h = viewListe(l);
+  app.innerHTML = h + (sheet ? viewSheet(l) : '');
+  speichern();
+}
+
+function viewHome() {
+  const karten = state.listen.map(l => {
+    const { sum } = auswerten(l);
+    const best = sum.indexOf(Math.max(...sum));
+    return `<button class="listcard" data-open="${l.id}">
+      <div class="top"><b>${esc(l.name)}</b><span class="tag">${l.spieler.length} Spieler</span></div>
+      <div class="meta">${datumDE(l.datum)} · ${l.spiele.length} Spiele</div>
+      <div class="meta">${l.spieler.map((n, k) => `${esc(n)} <span class="${sum[k] >= 0 ? 'pos' : 'neg'}">${sum[k]}</span>`).join(' · ')}</div>
+      <div class="meta">Vorne: <strong>${esc(l.spieler[best])}</strong></div>
+    </button>`;
+  }).join('');
+  return `<header class="bar"><h1>Skatliste</h1></header>
+  <main>
+    <div class="hint">Entwurf zum Anschauen. Die Beispiel-Listen sind erfundene Daten, alles wird nur in diesem Browser gespeichert.</div>
+    ${state.neu ? viewNeu() : `<button class="btn" data-act="neu">+ Neue Liste</button>`}
+    ${karten}
+    <button class="btn ghost" data-act="reset">Beispieldaten zurücksetzen</button>
+  </main>`;
+}
+
+function viewNeu() {
+  const n = state.neu.anzahl;
+  return `<div class="form">
+    <label for="f-name">Name der Runde</label>
+    <input id="f-name" value="${esc(state.neu.name)}" placeholder="z. B. Freitagsrunde">
+    <label>Spieler</label>
+    <div class="chips"><button class="chip" aria-pressed="${n === 3}" data-anz="3">3 Spieler</button><button class="chip" aria-pressed="${n === 4}" data-anz="4">4 Spieler</button></div>
+    <div class="grid2">${Array.from({ length: n }, (_, k) => `<input id="f-p${k}" placeholder="Spieler ${k + 1}" value="${esc(state.neu.namen[k] || '')}">`).join('')}</div>
+    <div class="hint">Spieler 1 gibt zuerst. ${n === 4 ? 'Der Geber setzt jeweils aus.' : ''}</div>
+    <button class="btn" data-act="anlegen">Liste starten</button>
+  </div>`;
+}
+
+function viewListe(l) {
+  const { sum, zeilen } = auswerten(l);
+  const n = l.spieler.length;
+  const tab = state.tab || 'liste';
+  const kopf = `<div class="row head" style="--n:${n}"><div class="nr">#</div>${l.spieler.map((p, k) =>
+    `<div><div class="name">${esc(p)}</div><div class="sum ${sum[k] >= 0 ? 'pos' : 'neg'}">${sum[k]}</div></div>`).join('')}</div>`;
+  let body;
+  if (tab === 'liste') {
+    const rows = zeilen.slice().reverse().map(z => {
+      const d = geber(l, z.i);
+      if (z.pass) return `<div class="row pass" style="--n:${n}"><div class="nr">${z.i + 1}</div><div class="span">eingepasst · Geber ${esc(l.spieler[d])}</div></div>`;
+      const cells = l.spieler.map((_, k) => {
+        if (k === z.s.spieler) return `<div><div class="cell-total ${z.sum[k] >= 0 ? 'pos' : 'neg'}">${z.sum[k]}</div>
+          <div class="cell-game"><span class="suit s-${z.s.art}">${SYMBOL[z.s.art]}</span> ${spielText(z.s)} <span class="${z.r.punkte > 0 ? 'pos' : 'neg'}">${fmt(z.r.punkte)}</span></div></div>`;
+        if (n === 4 && k === d) return `<div class="dealer">gibt</div>`;
+        return `<div class="out">·</div>`;
+      }).join('');
+      return `<div class="row" style="--n:${n}"><div class="nr">${z.i + 1}</div>${cells}</div>`;
+    }).join('');
+    body = `<div class="hint">Neuestes Spiel oben. Als Nächstes gibt <strong>${esc(l.spieler[geber(l, l.spiele.length)])}</strong>.</div>
+      <div class="table">${rows || `<div class="row" style="--n:1"><div></div><div class="hint">Noch kein Spiel. Tippe auf „Spiel eintragen“.</div></div>`}</div>
+      ${l.spiele.length ? `<button class="undo" data-act="undo">Letztes Spiel löschen</button>` : ''}`;
+  } else {
+    body = l.spieler.map((p, k) => {
+      const eig = zeilen.filter(z => !z.pass && z.s.spieler === k);
+      const gew = eig.filter(z => z.r.punkte > 0).length;
+      const best = eig.reduce((m, z) => Math.max(m, z.r.punkte), 0);
+      const quote = eig.length ? Math.round(gew / eig.length * 100) : 0;
+      return `<div class="stat"><b>${esc(p)}</b><div class="pts ${sum[k] >= 0 ? 'pos' : 'neg'}">${sum[k]}</div>
+        <div class="meter"><i style="width:${quote}%"></i></div>
+        <div class="facts"><span>${eig.length} Spiele</span><span>${gew} gewonnen (${quote} %)</span><span>bestes ${best ? '+' + best : '–'}</span></div></div>`;
+    }).join('') + `<div class="hint">${zeilen.filter(z => z.pass).length}× eingepasst. Später hier: Statistik über alle Abende, Seeger-Fabian-Wertung, Bierlachs.</div>`;
+  }
+  return `<header class="bar"><button class="back" data-act="home" aria-label="Zurück">‹</button><h1>${esc(l.name)}</h1></header>
+  <main><div class="scorehead"><div class="table">${kopf}</div></div>${body}</main>
+  ${tab === 'liste' ? `<button class="fab" data-act="eintragen">+ Spiel eintragen</button>` : ''}
+  <nav class="nav"><div class="inner">
+    <button data-act="home"><span class="ic">☰</span>Listen</button>
+    <button data-tab="liste" aria-current="${tab === 'liste'}"><span class="ic">♣</span>Liste</button>
+    <button data-tab="stat" aria-current="${tab === 'stat'}"><span class="ic">▤</span>Statistik</button>
+  </div></nav>`;
+}
+
+function viewSheet(l) {
+  const e = sheet, idx = l.spiele.length;
+  const aktiv = aktiveSpieler(l, idx);
+  const isNull = e.art === 'null';
+  const r = e.spieler !== null ? berechne(e) : null;
+  const ch = (key, label) => `<button class="chip" aria-pressed="${!!e[key]}" data-flag="${key}">${label}</button>`;
+  const maxSp = e.art === 'grand' ? 4 : 11;
+  return `<div class="scrim" data-act="zu"></div>
+  <div class="sheet" role="dialog" aria-label="Spiel eintragen"><div class="inner">
+    <div class="grip"></div>
+    <h2>Spiel ${idx + 1}</h2>
+    <div class="grp"><span>Alleinspieler</span><div class="chips">
+      ${aktiv.map(k => `<button class="chip" aria-pressed="${e.spieler === k}" data-sp="${k}">${esc(l.spieler[k])}</button>`).join('')}
+      <button class="chip" data-act="pass">Eingepasst</button></div></div>
+    <div class="grp"><span>Spiel</span><div class="chips">
+      ${['karo', 'herz', 'pik', 'kreuz', 'grand', 'null'].map(a => `<button class="chip big" aria-pressed="${e.art === a}" data-art="${a}"><span class="suit s-${a}">${SYMBOL[a]}</span><small>${NAME[a]}</small></button>`).join('')}
+    </div></div>
+    ${isNull ? '' : `<div class="grp"><span>Spitzen (Buben)</span><div class="stepper">
+      <button class="chip" aria-pressed="${e.mit}" data-act="mit">mit</button><button class="chip" aria-pressed="${!e.mit}" data-act="ohne">ohne</button>
+      <button data-act="minus" aria-label="weniger">−</button><output>${e.spitzen}</output><button data-act="plus" aria-label="mehr" ${e.spitzen >= maxSp ? 'disabled' : ''}>+</button></div></div>`}
+    <div class="grp"><span>Extras</span><div class="chips">
+      ${isNull ? ch('hand', 'Hand') + ch('ouvert', 'Ouvert') :
+      ch('hand', 'Hand') + ch('schneider', 'Schneider') + ch('schneiderAng', 'Schneider angesagt') + ch('schwarz', 'Schwarz') + ch('schwarzAng', 'Schwarz angesagt') + ch('ouvert', 'Ouvert')}
+    </div></div>
+    <div class="grp"><span>Ergebnis</span><div class="result">
+      <button class="chip w" aria-pressed="${e.gewonnen}" data-act="gew">Gewonnen</button>
+      <button class="chip l" aria-pressed="${!e.gewonnen}" data-act="verl">Verloren</button></div></div>
+    <div class="grp"><span>Gereizt bis (optional)</span><div class="reiz"><input id="f-reiz" inputmode="numeric" value="${e.reiz || ''}" placeholder="z. B. 23"><span class="hint">prüft auf Überreizen</span></div></div>
+    <div class="calc"><div class="f">${r ? r.formel : 'Erst Alleinspieler wählen'}</div><div class="v ${r && r.punkte < 0 ? 'neg' : 'pos'}">${r ? fmt(r.punkte) : '–'}</div></div>
+    <button class="btn" data-act="speichern" ${r ? '' : 'disabled style="opacity:.5"'}>Eintragen</button>
+  </div></div>`;
+}
+
+// ===== Klicks =====
+function neuesSheet() { return { spieler: null, art: 'kreuz', spitzen: 1, mit: true, hand: false, schneider: false, schneiderAng: false, schwarz: false, schwarzAng: false, ouvert: false, gewonnen: true, reiz: 0 }; }
+function setFlag(key) {
+  const e = sheet; e[key] = !e[key];
+  if (e.art === 'null') return;
+  // Regeln: Angesagt geht nur aus der Hand; Schwarz schließt Schneider ein; Ouvert = Schwarz angesagt
+  if (e.schneiderAng && key === 'schneiderAng') { e.hand = true; e.schneider = true; }
+  if (e.schwarzAng && key === 'schwarzAng') { e.hand = e.schneider = e.schneiderAng = e.schwarz = true; }
+  if (e.schwarz && key === 'schwarz') e.schneider = true;
+  if (e.ouvert && key === 'ouvert') e.hand = e.schneider = e.schneiderAng = e.schwarz = e.schwarzAng = true;
+}
+document.addEventListener('click', ev => {
+  const b = ev.target.closest('button, .scrim'); if (!b) return;
+  const d = b.dataset, l = liste();
+  if (d.open) { state.aktiv = d.open; state.view = 'liste'; state.tab = 'liste'; }
+  else if (d.tab) state.tab = d.tab;
+  else if (d.anz) { leseNeu(); state.neu.anzahl = +d.anz; }
+  else if (d.sp !== undefined) sheet.spieler = +d.sp;
+  else if (d.art) { sheet.art = d.art; if (d.art === 'grand') sheet.spitzen = Math.min(sheet.spitzen, 4); if (d.art === 'null') Object.assign(sheet, { schneider: false, schneiderAng: false, schwarz: false, schwarzAng: false }); }
+  else if (d.flag) setFlag(d.flag);
+  else switch (d.act) {
+    case 'home': state.view = 'home'; sheet = null; break;
+    case 'neu': state.neu = { name: '', anzahl: 3, namen: [] }; break;
+    case 'anlegen': {
+      leseNeu();
+      const namen = state.neu.namen.slice(0, state.neu.anzahl).map((x, k) => x.trim() || 'Spieler ' + (k + 1));
+      const id = 'l' + Date.now();
+      state.listen.unshift({ id, name: state.neu.name.trim() || 'Skatabend', datum: new Date().toISOString().slice(0, 10), spieler: namen, geberStart: 0, spiele: [] });
+      state.neu = null; state.aktiv = id; state.view = 'liste'; state.tab = 'liste'; break;
+    }
+    case 'reset': state = beispiel(); break;
+    case 'eintragen': sheet = neuesSheet(); break;
+    case 'zu': sheet = null; break;
+    case 'mit': sheet.mit = true; break;
+    case 'ohne': sheet.mit = false; break;
+    case 'plus': sheet.spitzen = Math.min(sheet.spitzen + 1, sheet.art === 'grand' ? 4 : 11); break;
+    case 'minus': sheet.spitzen = Math.max(sheet.spitzen - 1, 1); break;
+    case 'gew': sheet.gewonnen = true; break;
+    case 'verl': sheet.gewonnen = false; break;
+    case 'pass': l.spiele.push({ spieler: null, art: 'pass' }); sheet = null; break;
+    case 'speichern': if (sheet.spieler !== null) { l.spiele.push({ ...sheet }); sheet = null; } break;
+    case 'undo': l.spiele.pop(); break;
+    default: return;
+  }
+  render();
+});
+document.addEventListener('input', ev => {
+  if (ev.target.id === 'f-reiz' && sheet) {
+    sheet.reiz = parseInt(ev.target.value, 10) || 0;
+    const r = sheet.spieler !== null ? berechne(sheet) : null;
+    const box = document.querySelector('.calc');
+    if (box) box.innerHTML = `<div class="f">${r ? r.formel : 'Erst Alleinspieler wählen'}</div><div class="v ${r && r.punkte < 0 ? 'neg' : 'pos'}">${r ? fmt(r.punkte) : '–'}</div>`;
+  }
+});
+function leseNeu() {
+  const n = document.getElementById('f-name'); if (n) state.neu.name = n.value;
+  for (let k = 0; k < 4; k++) { const i = document.getElementById('f-p' + k); if (i) state.neu.namen[k] = i.value; }
+}
+render();
+</script>
