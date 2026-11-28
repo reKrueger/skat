@@ -39,6 +39,8 @@ body {
   margin: 0; background: var(--papier); color: var(--tinte);
   font-family: var(--schrift); font-size: 15px; line-height: 1.45;
   -webkit-tap-highlight-color: transparent;
+  /* iPhone: Platz für Notch/Uhrzeit oben, damit nichts darunter verschwindet */
+  padding-top: env(safe-area-inset-top, 0px);
 }
 /* Streifen hinter der Statusleiste des Handys (Uhrzeit, Akku) */
 body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--filz); }
@@ -47,7 +49,7 @@ button:disabled { opacity: .45; cursor: default; }
 button:focus-visible, input:focus-visible { outline: 2px solid var(--filz); outline-offset: 2px; }
 input { font: inherit; color: var(--tinte); }
 
-.app { max-width: 560px; margin: 0 auto; min-height: 100vh; display: flex; flex-direction: column; }
+.app { max-width: 560px; margin: 0 auto; min-height: calc(100vh - env(safe-area-inset-top, 0px)); display: flex; flex-direction: column; }
 .laden { padding: 40px 16px; text-align: center; color: var(--grau); }
 
 /* Leiste oben */
