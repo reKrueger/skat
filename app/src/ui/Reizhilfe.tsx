@@ -4,7 +4,7 @@
 
 import { useState } from 'react'
 import {
-  BUBEN, berechne, GRUNDWERT, LEERE_ANGABEN, reizwerte, schalten, spitzenAusBuben, SYMBOL, NAME,
+  BUBEN, berechne, LEERE_ANGABEN, reizwerte, schalten, spitzenAusBuben, SYMBOL, NAME,
   type Angaben, type Art, type Extra,
 } from '../skat'
 
@@ -14,6 +14,7 @@ const EXTRAS: [Extra, string][] = [
   ['schwarz', 'Schwarz'], ['schwarz_ang', 'Schwarz angesagt'], ['ouvert', 'Ouvert'],
 ]
 const LEITER = reizwerte()
+const LEITER_ANZAHL = 12
 
 export function Reizhilfe({ schliessen }: { schliessen: () => void }) {
   const [buben, setBuben] = useState([false, false, false, false])
@@ -27,24 +28,25 @@ export function Reizhilfe({ schliessen }: { schliessen: () => void }) {
   const wert = berechne(angaben(x.art)).wert
   const istNull = x.art === 'null'
 
-  // Reizleiter bis zum eigenen Wert, plus die nächsten 3 Werte darüber
+  // Reizleiter: immer genau 12 Werte (2 Reihen à 6), damit nichts springt.
+  // Ausschnitt so, dass der eigene Wert plus bis zu 3 zu hohe Werte zu sehen sind.
   const bisIndex = LEITER.findIndex(w => w > wert)
-  const zeigen = LEITER.slice(0, bisIndex < 0 ? LEITER.length : bisIndex + 3)
+  const ende = Math.min(LEITER.length, Math.max(LEITER_ANZAHL, bisIndex < 0 ? LEITER.length : bisIndex + 3))
+  const zeigen = LEITER.slice(ende - LEITER_ANZAHL, ende)
 
   return (
     <>
       <div className="abdunkeln" onClick={schliessen} />
-      <div className="fenster" role="dialog" aria-label="Reizhilfe">
+      <div className="fenster fest" role="dialog" aria-label="Reizhilfe">
         <div className="innen">
           <div className="griff" />
-          <h2>Reizhilfe</h2>
 
           <div className="gruppe"><span>Deine Buben</span>
             <div className="chips">
               {BUBEN.map((farbe, k) => (
-                <button key={farbe} className="chip gross" aria-pressed={buben[k]}
+                <button key={farbe} className="chip gross bube" aria-pressed={buben[k]} aria-label={NAME[farbe] + '-Bube'}
                   onClick={() => { setBuben(buben.map((b, j) => (j === k ? !b : b))); setWeitere(0) }}>
-                  <span className={'farbe f-' + farbe}>{SYMBOL[farbe]}</span><small>{NAME[farbe]}-B.</small>
+                  <span className={'farbe f-' + farbe}>{SYMBOL[farbe]}</span>
                 </button>
               ))}
             </div>
@@ -76,8 +78,9 @@ export function Reizhilfe({ schliessen }: { schliessen: () => void }) {
 
           <div className="gruppe"><span>Extras</span>
             <div className="chips">
-              {EXTRAS.filter(([e]) => !istNull || e === 'hand' || e === 'ouvert').map(([e, text]) => (
-                <button key={e} className="chip" aria-pressed={x[e]} onClick={() => setX(schalten(x, e))}>{text}</button>
+              {EXTRAS.map(([e, text]) => (
+                <button key={e} className="chip" aria-pressed={x[e]} disabled={istNull && e !== 'hand' && e !== 'ouvert'}
+                  onClick={() => setX(schalten(x, e))}>{text}</button>
               ))}
             </div>
           </div>
@@ -96,7 +99,6 @@ export function Reizhilfe({ schliessen }: { schliessen: () => void }) {
             </div>
             <div className="hinweis">
               Blau: darfst du sagen oder halten. Durchgestrichen: zu hoch für dieses Spiel.
-              {!istNull && x.art !== 'grand' && ` Grundwert ${NAME[x.art]} = ${GRUNDWERT[x.art as 'karo']}.`}
             </div>
           </div>
 

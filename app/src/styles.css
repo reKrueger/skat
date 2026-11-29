@@ -155,8 +155,12 @@ main {
 
 /* Reizhilfe */
 .spitzenanzeige { font-family: var(--schrift-gross); font-size: 22px; font-weight: 700; }
-.leiter { display: flex; flex-wrap: wrap; gap: 6px; }
-.leiter span { min-width: 44px; text-align: center; padding: 6px 4px; border-radius: 6px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.leiter { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; }
+.chip.bube { font-size: 34px; padding: 4px 0; line-height: 1.1; }
+.chip:disabled { opacity: .35; }
+/* Reizhilfe: feste Höhe, damit das Fenster nicht hoch und runter springt */
+.fenster.fest { height: 92vh; height: 92dvh; }
+.leiter span { text-align: center; padding: 6px 4px; border-radius: 6px; font-weight: 700; font-variant-numeric: tabular-nums; }
 .leiter .ja { background: var(--filz); color: var(--auf-filz); }
 .leiter .nein { border: 1.5px solid var(--linie); text-decoration: line-through; }
 .rechnung .wert small { display: block; font-family: var(--schrift); font-size: 11px; font-weight: 600; text-align: right; }
