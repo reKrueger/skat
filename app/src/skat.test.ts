@@ -1,6 +1,6 @@
 // Tests für die Skat-Regeln. Starten mit:  npm test
 import { describe, expect, it } from 'vitest'
-import { LEERE_ANGABEN, aktiveSpieler, auswerten, berechne, geber, schalten, statistik, type Angaben, type Liste, type Spiel } from './skat'
+import { LEERE_ANGABEN, aktiveSpieler, auswerten, berechne, geber, reizwerte, schalten, spitzenAusBuben, statistik, type Angaben, type Liste, type Spiel } from './skat'
 
 const a = (x: Partial<Angaben>): Angaben => ({ ...LEERE_ANGABEN, ...x })
 
@@ -55,5 +55,17 @@ describe('Geber und Liste', () => {
     expect(zeilen[1].spielerIndex).toBe(-1)
     const b = statistik([vier], spiele).find(s => s.name === 'B')!
     expect([b.spiele, b.gewonnen, b.punkte, b.bestes]).toEqual([2, 1, -8, 36])
+  })
+})
+
+
+describe('Reizen', () => {
+  it('Reizleiter fängt richtig an', () => expect(reizwerte().slice(0, 12)).toEqual([18, 20, 22, 23, 24, 27, 30, 33, 35, 36, 40, 44]))
+  it('höchster Reizwert ist Grand mit 4 ouvert (264)', () => expect(reizwerte().at(-1)).toBe(264))
+  it('Buben → mit/ohne', () => {
+    expect(spitzenAusBuben([true, true, false, true])).toEqual({ mit: true, spitzen: 2 })
+    expect(spitzenAusBuben([false, false, true, false])).toEqual({ mit: false, spitzen: 2 })
+    expect(spitzenAusBuben([true, true, true, true], 2)).toEqual({ mit: true, spitzen: 6 })
+    expect(spitzenAusBuben([false, false, false, false])).toEqual({ mit: false, spitzen: 4 })
   })
 })

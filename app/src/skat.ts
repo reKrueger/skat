@@ -212,3 +212,31 @@ export function statistik(listen: Liste[], spiele: Spiel[]): SpielerStat[] {
 
 /** Zahl mit Vorzeichen, z. B. +36 / −72 */
 export const mitVorzeichen = (n: number) => (n > 0 ? '+' : n < 0 ? '−' : '') + Math.abs(n)
+
+// ───────── Reizen ─────────
+
+/** Alle möglichen Reizwerte, aufsteigend: 18, 20, 22, 23, 24, 27, 30, ... */
+export function reizwerte(): number[] {
+  const werte = new Set<number>(NULLWERTE)
+  for (const [art, g] of Object.entries(GRUNDWERT)) {
+    const maxStufen = art === 'grand' ? 11 : 18 // mit/ohne 4 bzw. 11 + Spiel + 6 Extras
+    for (let st = 2; st <= maxStufen; st++) werte.add(st * g)
+  }
+  return [...werte].filter(w => w >= 18).sort((a, b) => a - b)
+}
+
+/** Buben in der Reihenfolge ♣ ♠ ♥ ♦ */
+export const BUBEN = ['kreuz', 'pik', 'herz', 'karo'] as const
+
+/**
+ * Aus den Buben auf der Hand "mit"/"ohne" bestimmen.
+ * buben[0] = Kreuz-Bube auf der Hand? usw.
+ * weitere = zusätzliche Trümpfe in Folge (A, 10, K ...), zählt nur bei mit/ohne 4
+ */
+export function spitzenAusBuben(buben: boolean[], weitere = 0): { mit: boolean; spitzen: number } {
+  const mit = buben[0]
+  let spitzen = 0
+  while (spitzen < 4 && buben[spitzen] === mit) spitzen++
+  if (spitzen === 4) spitzen += weitere
+  return { mit, spitzen }
+}

@@ -150,6 +150,16 @@ main {
 .tabs button[aria-current="true"] { color: var(--filz); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
 .fab { position: fixed; z-index: 7; right: max(16px, calc(50% - 264px)); bottom: calc(env(safe-area-inset-bottom, 0px) + 70px);
   background: var(--filz); color: var(--auf-filz); border: 0; border-radius: 28px; padding: 14px 20px; font-weight: 700; box-shadow: 0 6px 18px rgba(0,0,0,.25); }
+.fab.rund { width: 58px; height: 58px; padding: 0; border-radius: 50%; font-size: 32px; line-height: 1; }
+.fab.links { right: auto; left: max(16px, calc(50% - 264px)); height: 58px; background: var(--karte); color: var(--filz); border: 2px solid var(--filz); }
+
+/* Reizhilfe */
+.spitzenanzeige { font-family: var(--schrift-gross); font-size: 22px; font-weight: 700; }
+.leiter { display: flex; flex-wrap: wrap; gap: 6px; }
+.leiter span { min-width: 44px; text-align: center; padding: 6px 4px; border-radius: 6px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.leiter .ja { background: var(--filz); color: var(--auf-filz); }
+.leiter .nein { border: 1.5px solid var(--linie); text-decoration: line-through; }
+.rechnung .wert small { display: block; font-family: var(--schrift); font-size: 11px; font-weight: 600; text-align: right; }
 
 /* Fenster "Spiel eintragen" */
 .abdunkeln { position: fixed; inset: 0; background: rgba(0,0,0,.45); z-index: 20; }
