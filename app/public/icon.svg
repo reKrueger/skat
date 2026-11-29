@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <rect width="512" height="512" rx="96" fill="#1f5a40"/>
+  <rect width="512" height="512" rx="96" fill="#1877f2"/>
   <g fill="#ffffff">
     <circle cx="256" cy="170" r="78"/>
     <circle cx="170" cy="290" r="78"/>

@@ -1,17 +1,17 @@
 /* ═════════════════════════════════════════════════════════════
    Aussehen der App. Alle Farben stehen oben als "Variablen" (--name),
    damit der dunkle Modus nur diese Werte austauschen muss.
-   Aufbau: schmale Spalte (max. 560px) wie auf dem Handy, oben grüne
+   Aufbau: schmale Spalte (max. 560px) wie auf dem Handy, oben blaue
    Leiste, unten Tabs, Eintragen als Fenster von unten.
    ═════════════════════════════════════════════════════════════ */
 :root {
-  --papier: #f4f6f2;
+  --papier: #f2f4f8;
   --karte: #ffffff;
   --tinte: #18201b;
-  --grau: #5f6b63;
-  --linie: #dde3dc;
-  --filz: #1f5a40;
-  --filz-hell: #e3eee7;
+  --linie: #d6dce6;
+  --filz: #1877f2;        /* Facebook-Blau */
+  --filz-hell: #e7f0fe;
+  --auf-filz: #ffffff;    /* Schrift auf blauem Grund */
   --leiste-text: #ffffff;
   --gewinn: #1f7a48;
   --verlust: #b8323a;
@@ -26,8 +26,8 @@
 }
 @media (prefers-color-scheme: dark) {
   :root {
-    --papier: #101512; --karte: #18201b; --tinte: #e6ece7; --grau: #95a39a; --linie: #2a352e;
-    --filz: #5bb88a; --filz-hell: #1d2e24; --leiste-text: #0d1410; --gewinn: #5bc98a; --verlust: #ef6b72;
+    --papier: #0f141d; --karte: #18202c; --tinte: #ffffff; --linie: #2c3646;
+    --filz: #2d88ff; --filz-hell: #1b2a44; --leiste-text: #ffffff; --gewinn: #5bc98a; --verlust: #ef6b72;
     --kreuz: #e6ece7; --pik: #5bc98a; --herz: #ef6b72; --karo: #e7b443;
     color-scheme: dark;
   }
@@ -50,7 +50,7 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--filz); outl
 input { font: inherit; color: var(--tinte); }
 
 .app { max-width: 560px; margin: 0 auto; min-height: calc(100vh - env(safe-area-inset-top, 0px)); display: flex; flex-direction: column; }
-.laden { padding: 40px 16px; text-align: center; color: var(--grau); }
+.laden { padding: 40px 16px; text-align: center; font-style: italic; }
 
 /* Leiste oben */
 .leiste {
@@ -68,7 +68,7 @@ main {
   flex: 1; display: flex; flex-direction: column; gap: 14px;
   padding-block: 16px 110px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
 }
-.hinweis { font-size: 13px; color: var(--grau); }
+.hinweis { font-size: 13px; font-style: italic; }
 .fehlertext { font-size: 13px; color: var(--verlust); }
 .marke { font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--filz); background: var(--filz-hell); border-radius: 4px; padding: 2px 6px; }
 .pos { color: var(--gewinn); }
@@ -80,29 +80,30 @@ main {
 .fehlerleiste .verwerfen { font-size: 13px; font-weight: 600; border: 1.5px solid #fff; border-radius: 6px; padding: 4px 8px; }
 
 /* Knöpfe */
-.knopf { border: 0; border-radius: 10px; padding: 13px 16px; font-weight: 600; background: var(--filz); color: var(--papier); width: 100%; }
+.knopf { border: 0; border-radius: 10px; padding: 13px 16px; font-weight: 600; background: var(--filz); color: var(--auf-filz); width: 100%; }
 .knopf.leer { background: transparent; border: 1.5px solid var(--linie); color: var(--tinte); }
 .knopf.rot { background: var(--verlust); color: #fff; }
-.link { align-self: flex-start; background: none; border: 0; color: var(--grau); font-size: 13px; text-decoration: underline; padding: 4px 0; }
+.link { align-self: flex-start; background: none; border: 0; color: var(--tinte); font-size: 13px; text-decoration: underline; text-underline-offset: 3px; padding: 4px 0; }
 .chips { display: flex; flex-wrap: wrap; gap: 6px; }
 .chip { border: 1.5px solid var(--linie); background: var(--papier); border-radius: 8px; padding: 9px 12px; font-weight: 600; font-size: 14px; min-height: 42px; }
 .chip[aria-pressed="true"] { border-color: var(--filz); background: var(--filz-hell); }
 .chip.gross { flex: 1; min-width: 46px; font-size: 22px; padding: 6px 0; font-family: var(--schrift-gross); }
-.chip.gross small { display: block; font-family: var(--schrift); font-size: 10px; font-weight: 600; color: var(--grau); }
+.chip.gross small { display: block; font-family: var(--schrift); font-size: 10px; font-weight: 600; }
 
 /* Anmelden */
 .anmelden { max-width: 360px; margin: 0 auto; padding: 18vh 24px 40px; display: flex; flex-direction: column; align-items: center; gap: 12px; }
 .anmelden img { border-radius: 20px; }
 .anmelden h1 { font-family: var(--schrift-gross); font-size: 40px; margin: 0; }
 .anmelden form { width: 100%; display: flex; flex-direction: column; gap: 10px; }
-.anmelden label, .formular label { font-size: 12px; font-weight: 600; color: var(--grau); text-transform: uppercase; letter-spacing: .05em; }
+.anmelden label, .formular label { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; text-decoration: underline; text-underline-offset: 3px; }
 .anmelden input, .formular input { width: 100%; padding: 12px; border-radius: 8px; border: 1px solid var(--linie); background: var(--karte); font-size: 16px; }
 
 /* Startseite */
 .listenkarte { background: var(--karte); border: 1px solid var(--linie); border-radius: 10px; padding: 14px; display: flex; flex-direction: column; gap: 5px; text-align: left; width: 100%; }
 .listenkarte .oben { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
 .listenkarte b { font-family: var(--schrift-gross); font-size: 21px; font-weight: 600; }
-.listenkarte .meta { font-size: 13px; color: var(--grau); }
+.listenkarte .meta { font-size: 13px; }
+.listenkarte .meta:first-of-type { font-style: italic; }
 .formular { background: var(--karte); border: 1px solid var(--linie); border-radius: 10px; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
 .formular input { background: var(--papier); }
 .zweispaltig { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
@@ -113,18 +114,18 @@ main {
 .zeile { display: grid; grid-template-columns: 30px repeat(var(--n), minmax(0, 1fr)); align-items: center; border-top: 1px solid var(--linie); min-height: 46px; }
 .zeile:first-child { border-top: 0; }
 .zeile > div { padding: 6px 3px; text-align: center; min-width: 0; }
-.zeile .nr { font-size: 12px; color: var(--grau); font-variant-numeric: tabular-nums; }
+.zeile .nr { font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums; }
 .zeile.kopf { background: var(--filz-hell); min-height: 58px; }
 .zeile.kopf .name { font-weight: 600; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .zeile.kopf .summe { font-family: var(--schrift-gross); font-size: 26px; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1.1; }
 .zeile .stand { font-family: var(--schrift-gross); font-size: 20px; font-weight: 600; font-variant-numeric: tabular-nums; line-height: 1.1; }
-.zeile .spiel { font-size: 11px; line-height: 1.25; color: var(--grau); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.zeile .spiel { font-size: 11px; line-height: 1.25; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
 .zeile .spiel .wert { white-space: nowrap; }
-.zeile .gibt { font-size: 10px; color: var(--grau); letter-spacing: .04em; }
-.zeile .punkt { color: var(--linie); }
-.zeile.pass { color: var(--grau); font-size: 12px; }
+.zeile .gibt { font-size: 11px; font-style: italic; }
+.zeile .punkt { color: var(--tinte); }
+.zeile.pass { font-size: 12px; }
 .zeile.pass .ueber { grid-column: 2 / -1; font-style: italic; }
-.leer { padding: 16px; font-size: 13px; color: var(--grau); text-align: center; }
+.leer { padding: 16px; font-size: 13px; font-style: italic; text-align: center; }
 .farbe { font-weight: 700; }
 .f-kreuz { color: var(--kreuz); } .f-pik { color: var(--pik); } .f-herz { color: var(--herz); } .f-karo { color: var(--karo); }
 .f-grand, .f-null { color: var(--filz); }
@@ -135,7 +136,7 @@ main {
 .statkarte { background: var(--karte); border: 1px solid var(--linie); border-radius: 10px; padding: 14px; display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; }
 .statkarte b { font-family: var(--schrift-gross); font-size: 21px; font-weight: 600; }
 .statkarte .punkte { font-family: var(--schrift-gross); font-size: 24px; font-weight: 700; text-align: right; font-variant-numeric: tabular-nums; }
-.statkarte .fakten { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 13px; color: var(--grau); font-variant-numeric: tabular-nums; }
+.statkarte .fakten { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 13px; font-variant-numeric: tabular-nums; }
 .balken { grid-column: 1 / -1; height: 6px; background: var(--linie); border-radius: 3px; overflow: hidden; }
 .balken i { display: block; height: 100%; background: var(--filz); }
 
@@ -144,11 +145,11 @@ main {
   padding-bottom: env(safe-area-inset-bottom, 0px); padding-left: env(safe-area-inset-left, 0px); padding-right: env(safe-area-inset-right, 0px); }
 .tabs .innen { max-width: 560px; margin: 0 auto; display: grid; grid-template-columns: repeat(3, 1fr); }
 .tabs.zwei .innen { grid-template-columns: repeat(2, 1fr); }
-.tabs button { background: none; border: 0; padding: 9px 4px 11px; font-size: 12px; font-weight: 600; color: var(--grau); display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.tabs button { background: none; border: 0; padding: 9px 4px 11px; font-size: 12px; font-weight: 500; color: var(--tinte); display: flex; flex-direction: column; align-items: center; gap: 2px; }
 .tabs button .ic { font-size: 19px; line-height: 1; }
-.tabs button[aria-current="true"] { color: var(--filz); }
+.tabs button[aria-current="true"] { color: var(--filz); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
 .fab { position: fixed; z-index: 7; right: max(16px, calc(50% - 264px)); bottom: calc(env(safe-area-inset-bottom, 0px) + 70px);
-  background: var(--filz); color: var(--papier); border: 0; border-radius: 28px; padding: 14px 20px; font-weight: 700; box-shadow: 0 6px 18px rgba(0,0,0,.25); }
+  background: var(--filz); color: var(--auf-filz); border: 0; border-radius: 28px; padding: 14px 20px; font-weight: 700; box-shadow: 0 6px 18px rgba(0,0,0,.25); }
 
 /* Fenster "Spiel eintragen" */
 .abdunkeln { position: fixed; inset: 0; background: rgba(0,0,0,.45); z-index: 20; }
@@ -158,7 +159,7 @@ main {
 .griff { width: 40px; height: 4px; border-radius: 2px; background: var(--linie); margin: 0 auto 2px; }
 .fenster h2 { font-family: var(--schrift-gross); font-weight: 600; font-size: 24px; margin: 0; }
 .gruppe { display: flex; flex-direction: column; gap: 6px; }
-.gruppe > span { font-size: 12px; font-weight: 600; color: var(--grau); text-transform: uppercase; letter-spacing: .05em; }
+.gruppe > span { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; text-decoration: underline; text-underline-offset: 3px; }
 .zaehler { display: flex; align-items: center; gap: 8px; }
 .zaehler .pm { width: 42px; height: 42px; border-radius: 8px; border: 1.5px solid var(--linie); background: var(--papier); font-size: 20px; }
 .zaehler output { font-family: var(--schrift-gross); font-size: 26px; font-weight: 700; min-width: 28px; text-align: center; }
@@ -169,7 +170,7 @@ main {
 .reiz { display: flex; gap: 10px; align-items: center; }
 .reiz input { width: 90px; padding: 9px 10px; border-radius: 8px; border: 1.5px solid var(--linie); background: var(--papier); font-size: 16px; }
 .rechnung { background: var(--filz-hell); border-radius: 10px; padding: 12px; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
-.rechnung .formel { font-size: 13px; color: var(--grau); min-width: 0; }
+.rechnung .formel { font-size: 13px; font-style: italic; min-width: 0; }
 .rechnung .wert { font-family: var(--schrift-gross); font-size: 34px; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
 
 @media (prefers-reduced-motion: no-preference) {
