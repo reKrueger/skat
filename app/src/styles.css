@@ -162,7 +162,8 @@ main {
 .fenster.fest { height: 92vh; height: 92dvh; }
 .leiter span { text-align: center; padding: 6px 4px; border-radius: 6px; font-weight: 700; font-variant-numeric: tabular-nums; }
 .leiter .ja { background: var(--filz); color: var(--auf-filz); }
-.leiter .nein { border: 1.5px solid var(--linie); text-decoration: line-through; }
+.leiter .nein { border: 1.5px solid var(--linie); }
+.leiter .grenze { outline: 3px solid var(--tinte); outline-offset: 2px; }
 .rechnung .wert small { display: block; font-family: var(--schrift); font-size: 11px; font-weight: 600; text-align: right; }
 
 /* Fenster "Spiel eintragen" */

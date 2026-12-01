@@ -10,6 +10,7 @@ import { useDaten } from './daten'
 import { Anmelden } from './ui/Anmelden'
 import { Start } from './ui/Start'
 import { ListeSeite } from './ui/ListeSeite'
+import { Reizhilfe } from './ui/Reizhilfe'
 import { Fehlerleiste, gehe, Speicherstand, type DatenHook } from './ui/Gemeinsam'
 
 const KEY_PASSWORT = 'skat-passwort'
@@ -51,6 +52,10 @@ function Hauptteil({ passwort, abmelden }: { passwort: string; abmelden: (grund?
   const d = useDaten(passwort, abmelden)
   const teile = useAdresse()
 
+  // "#/liste/<id>/reizen" = Reizhilfe (eigene Seite, Zurück führt zur Liste)
+  if (teile[0] === 'liste' && teile[1] && teile[2] === 'reizen') {
+    return <Reizhilfe zurueck={() => gehe('/liste/' + teile[1])} />
+  }
   // "#/liste/<id>" oder "#/liste/<id>/statistik"
   if (teile[0] === 'liste' && teile[1]) {
     const liste = d.daten.listen.find(l => l.id === teile[1])

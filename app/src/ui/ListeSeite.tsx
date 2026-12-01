@@ -3,13 +3,11 @@
 import { useState, type CSSProperties } from 'react'
 import { auswerten, kurztext, mitVorzeichen, statistik, SYMBOL, type Liste } from '../skat'
 import { Eintragen } from './Eintragen'
-import { Reizhilfe } from './Reizhilfe'
 import { Fehlerleiste, gehe, plusMinus, Speicherstand, type DatenHook } from './Gemeinsam'
 import { SpielerKarte } from './SpielerKarte'
 
 export function ListeSeite({ liste: l, tab, d }: { liste: Liste; tab: 'liste' | 'statistik'; d: DatenHook }) {
   const [eintragen, setEintragen] = useState(false)
-  const [reizen, setReizen] = useState(false)
   const [loeschenFragen, setLoeschenFragen] = useState(false)
   const { stand, zeilen } = auswerten(l, d.daten.spiele)
   const n = l.spieler.length
@@ -89,8 +87,8 @@ export function ListeSeite({ liste: l, tab, d }: { liste: Liste; tab: 'liste' | 
         )}
       </main>
 
-      {tab === 'liste' && !eintragen && !reizen && <>
-        <button className="fab links" onClick={() => setReizen(true)}>Reizhilfe</button>
+      {tab === 'liste' && !eintragen && <>
+        <button className="fab links" onClick={() => gehe('/liste/' + l.id + '/reizen')}>Reizhilfe</button>
         <button className="fab rund" onClick={() => setEintragen(true)} aria-label="Spiel eintragen">+</button>
       </>}
 
@@ -106,8 +104,6 @@ export function ListeSeite({ liste: l, tab, d }: { liste: Liste; tab: 'liste' | 
         naechsteNr={Math.max(0, ...zeilen.map(z => z.spiel.nr)) + 1}
         speichern={spiel => { d.auftrag({ aktion: 'spiel_eintragen', daten: spiel }); setEintragen(false) }}
         schliessen={() => setEintragen(false)} />}
-
-      {reizen && <Reizhilfe schliessen={() => setReizen(false)} />}
     </div>
   )
 }
